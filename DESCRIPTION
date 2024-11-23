@@ -21,4 +21,6 @@ Depends:
     R (>= 2.10)
 Imports: 
     glue,
-    httr
+    httr,
+    rvest,
+    stringr

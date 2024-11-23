@@ -25,3 +25,18 @@ with:
 ``` r
 pak::pak("PaulESantos/iucnrdata")
 ```
+
+## Citation
+
+When using information from the IUCN Red List provided through the
+`iucnrdata` package in your research or projects, please ensure that you
+properly cite the source in accordance with IUCN’s citation guidelines.
+
+To cite the IUCN Red List of Threatened Species in general, use the
+following format:
+
+> IUCN. 2024. The IUCN Red List of Threatened Species. Version 2024-2.
+> <https://www.iucnredlist.org>. Accessed on \[02 November 2024\].
+
+For additional details, refer to the official [IUCN Red List Citation
+Guidelines](https://www.iucnredlist.org/about/citationinfo).

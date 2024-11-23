@@ -78,7 +78,6 @@ get_iucn_version <- function() {
 ##' @param silent Raise a warning if the version is out of date.
 ##'
 ##' @export
-##'
 iucn_check_version <- function(silent = FALSE) {
   # Obtener la versión actual de IUCN desde el sitio web
   iucn_version <- get_iucn_version()
@@ -169,8 +168,3 @@ iucn_check_version <- function(silent = FALSE) {
 ##   return(NULL)
 ## }
 ##
-
-#-------------------------
-utils::globalVariables(c(
-  "metadata"
-))

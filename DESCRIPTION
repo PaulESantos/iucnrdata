@@ -1,11 +1,11 @@
 Package: iucnrdata
-Title: Data from the International Union for Conservation of Nature’s Red List of Threatened Species
-Version: 0.0.3
+Title: Data from the 'IUCN' Red List of Threatened Species
+Version: 0.1.0
 Authors@R: 
     person("Paul Efren", "Santos Andrade", ,
-    "paulefrens@gmail.com", role = c("aut", "cre"),
+    "paulefrens@gmail.com", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0002-6635-0375"))
-Description: This is the data package for the International Union for Conservation of Nature’s Red List of Threatened Species, designed to be used via the package 'iucnr'. 
+Description: Provides local access to global species conservation status, taxonomy, and vernacular names from the International Union for Conservation of Nature ('IUCN') Red List of Threatened Species. Integrates open data from the Global Biodiversity Information Facility ('GBIF') Darwin Core Archive into standardized 'R' data structures. Designed as an offline dataset provider for the 'iucnr' package and general biodiversity research.
 License: MIT + file LICENSE
 Suggests: 
     testthat (>= 3.0.0)
@@ -13,13 +13,15 @@ Config/testthat/edition: 3
 LazyData: true
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.2
 LazyDataCompression: xz
 URL: https://github.com/PaulESantos/iucnrdata, https://paulesantos.github.io/iucnrdata/
 BugReports: https://github.com/PaulESantos/iucnrdata/issues
 Depends: 
-    R (>= 2.10)
+    R (>= 4.1)
 Imports: 
-    glue,
+    cli,
+    data.table,
     rvest,
-    stringr
+    stringr,
+    tibble
+Config/roxygen2/version: 8.0.0

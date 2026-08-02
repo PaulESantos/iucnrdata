@@ -2,15 +2,20 @@
 % Please edit documentation in R/checks.R
 \name{iucnrdata_version}
 \alias{iucnrdata_version}
-\title{Functions to help check the iucnr data is okay and up to date.
-View the version of iucnrdata available.}
+\title{View the Version of iucnrdata Available}
 \usage{
 iucnrdata_version(long = TRUE)
 }
 \arguments{
-\item{long}{Whether to return the version date with version number.}
+\item{long}{Logical. Whether to return the version date alongside the version number. Default is \code{TRUE}.}
+}
+\value{
+A character string representing the package version (e.g. \code{"0.1.0"} or \code{"Version 0.1.0 (2026-08-01)"}).
 }
 \description{
-Functions to help check the iucnr data is okay and up to date.
-View the version of iucnrdata available.
+Retrieves the package version and publication date for \code{iucnrdata}.
+}
+\examples{
+iucnrdata_version()
+iucnrdata_version(long = FALSE)
 }

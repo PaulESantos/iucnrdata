@@ -16,29 +16,84 @@ knitr::opts_chunk$set(
 # iucnrdata
 
 <!-- badges: start -->
-[![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
 [![R-CMD-check](https://github.com/PaulESantos/iucnrdata/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/PaulESantos/iucnrdata/actions/workflows/R-CMD-check.yaml)
 [![Codecov test coverage](https://codecov.io/gh/PaulESantos/iucnrdata/graph/badge.svg)](https://app.codecov.io/gh/PaulESantos/iucnrdata)
 <!-- badges: end -->
 
+`iucnrdata` provides local access to global species conservation status, taxonomy, and vernacular names from the International Union for Conservation of Nature (IUCN) Red List of Threatened Species, derived from the open GBIF Darwin Core Archive export.
 
-`iucnrdata` is a data package that redistributes the International Union for Conservation of Nature’s Red List of Threatened Species database so it is easier to load into R.
+Modelled after data packages such as `rWCVPdata`, `iucnrdata` provides offline R datasets and dynamic download utilities for biodiversity research and conservation analysis.
 
 ## Installation
 
-`iucnrdata` is not hosted on CRAN, but you can install the latest development version of `iucnrdata` from [GitHub](https://github.com/) with:
+You can install the released version of `iucnrdata` from [CRAN](https://CRAN.R-project.org) with:
 
 ```r
+install.packages("iucnrdata")
+```
+
+Or install the development version from [GitHub](https://github.com/PaulESantos/iucnrdata):
+
+```r
+# install.packages("pak")
 pak::pak("PaulESantos/iucnrdata")
 ```
 
+## Datasets Available
+
+`iucnrdata` includes three core standardized datasets:
+
+- **`iucn_taxon`**: Complete taxonomy, authority, taxonomic status (`accepted` or `synonym`), `accepted_name_usage_id`, and reference citations for 200,000+ species.
+- **`iucn_distribution`**: IUCN Red List threat categories (`redlist_category`: Critically Endangered, Endangered, Vulnerable, etc.), locality, and country codes.
+- **`iucn_vernacularname`**: Vernacular (common) names linked to species, languages, and preferred status (`main`).
+
+```r
+library(iucnrdata)
+
+# Access taxonomy
+head(iucn_taxon)
+
+# Access threat status and distribution
+head(iucn_distribution)
+
+# Access common names
+head(iucn_vernacularname)
+```
+
+## Dynamic Download and Processing
+
+You can also fetch and process the latest Darwin Core Archive directly from GBIF:
+
+```r
+# Download and unzip the latest GBIF IUCN archive
+dwc_path <- download_iucn_gbif()
+
+# Process text files into R tibbles
+gbif_data <- process_iucn_gbif(dwc_path)
+```
+
+## Data License & Attribution
+
+The underlying species assessment, taxonomy, and vernacular names dataset redistributed by `iucnrdata` is published by the International Union for Conservation of Nature (IUCN) and hosted by GBIF under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/legalcode).
 
 ## Citation
 
-When using information from the IUCN Red List provided through the `iucnrdata` package in your research or projects, please ensure that you properly cite the source in accordance with IUCN's citation guidelines.
+When using data from `iucnrdata` in research, reports, or software, please ensure proper attribution to the IUCN Red List data source:
 
-To cite the IUCN Red List of Threatened Species in general, use the following format:
+> IUCN (2026). The IUCN Red List of Threatened Species. Version 2026-1. Hosted by GBIF Secretariat. DOI: [10.15468/0qnb58](https://doi.org/10.15468/0qnb58). Accessed via GBIF.org.
 
-> IUCN. 2024. The IUCN Red List of Threatened Species. Version 2024-2. [https://www.iucnredlist.org](https://www.iucnredlist.org). Accessed on [02 November 2024].
+### BibTeX Entry
 
-For additional details, refer to the official [IUCN Red List Citation Guidelines](https://www.iucnredlist.org/about/citationinfo).
+```bibtex
+@misc{iucn_2026_gbif,
+  doi = {10.15468/0qnb58},
+  url = {https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3},
+  author = {{International Union for Conservation of Nature}},
+  language = {en},
+  title = {The IUCN Red List of Threatened Species},
+  publisher = {International Union for Conservation of Nature},
+  year = {2026},
+  copyright = {Creative Commons Attribution 4.0 International}
+}
+```

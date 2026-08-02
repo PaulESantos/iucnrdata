@@ -2,13 +2,21 @@
 % Please edit documentation in R/checks.R
 \name{iucn_check_version}
 \alias{iucn_check_version}
-\title{Check if the packaged version of iucnr is up to date.}
+\title{Check if the Packaged Version of iucnrdata is Up to Date}
 \usage{
 iucn_check_version(silent = FALSE)
 }
 \arguments{
-\item{silent}{Raise a warning if the version is out of date.}
+\item{silent}{Logical. If \code{TRUE}, suppresses warning messages when out of date. Default is \code{FALSE}.}
+}
+\value{
+Logical \code{TRUE} invisibly if up to date, \code{FALSE} if out of date.
 }
 \description{
-Check if the packaged version of iucnr is up to date.
+Compares the packaged dataset version string against the latest published version on the official IUCN website.
+}
+\examples{
+\dontrun{
+iucn_check_version()
+}
 }

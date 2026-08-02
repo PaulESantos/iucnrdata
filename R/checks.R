@@ -1,170 +1,101 @@
-#' Functions to help check the iucnr data is okay and up to date.
-
-#' View the version of iucnrdata available.
+#' View the Version of iucnrdata Available
 #'
-#' @param long Whether to return the version date with version number.
+#' Retrieves the package version and publication date for `iucnrdata`.
 #'
-#' @importFrom glue glue
+#' @param long Logical. Whether to return the version date alongside the version number. Default is `TRUE`.
 #'
+#' @return A character string representing the package version (e.g. `"0.1.0"` or `"Version 0.1.0 (2026-08-01)"`).
+#' @importFrom utils packageDescription
 #' @export
 #'
-iucnrdata_version <- function(long=TRUE) {
-
+#' @examples
+#' iucnrdata_version()
+#' iucnrdata_version(long = FALSE)
+iucnrdata_version <- function(long = TRUE) {
   extraer_fecha <- function(fecha_texto) {
-    # Extraer la parte de la fecha "AAAA-MM-DD" utilizando expresiones regulares
+    if (is.null(fecha_texto) || is.na(fecha_texto)) {
+      return(Sys.Date())
+    }
     fecha_match <- regmatches(fecha_texto, regexpr("\\d{4}-\\d{2}-\\d{2}", fecha_texto))
-
-    # Convertir la cadena de texto a formato Date
-    fecha_formato <- as.Date(fecha_match, format = "%Y-%m-%d")
-
-    return(fecha_formato)
+    if (length(fecha_match) == 0) {
+      return(Sys.Date())
+    }
+    as.Date(fecha_match, format = "%Y-%m-%d")
   }
 
-  pkg_info <- utils::packageDescription("iucnrdata") # Cambia "nombre_del_paquete" por el nombre real del paquete
-
-  # Extraer la versión y la fecha de publicación desde el metadata del paquete
+  pkg_info <- utils::packageDescription("iucnrdata")
   version <- pkg_info$Version
-  version_date <- pkg_info$Packaged |> extraer_fecha()
+  version_date <- extraer_fecha(pkg_info$Packaged)
 
-if (long) {
-    glue::glue("Version {version} ({version_date})")
+  if (long) {
+    paste0("Version ", version, " (", version_date, ")")
   } else {
     version
   }
 }
 
-
-
-#' Get IUCN Red List Version
+#' Get IUCN Red List Version Online
 #'
-#' This function retrieves the current version of the IUCN Red List from its citation information webpage.
-#' It extracts the version in the format "Version YYYY-X" (e.g., "Version 2024-2").
+#' Retrieves the current version of the IUCN Red List from its official citation information webpage.
 #'
-#' @return A character string representing the version of the IUCN Red List (e.g., "Version 2024-2"),
-#' or "Version not found" if the version cannot be located on the webpage.
-#' @examples
-#' # Retrieve the current IUCN Red List version
-#' version <- get_iucn_version()
-#' print(version)
-#'
+#' @return A character string representing the current online version of the IUCN Red List (e.g. `"Version 2026-1"`),
+#' or `"Version not found"` if the version cannot be located on the webpage.
 #' @importFrom rvest read_html html_text
 #' @importFrom stringr str_extract
 #' @export
+#'
+#' @examples
+#' \dontrun{
+#' version <- get_iucn_version()
+#' print(version)
+#' }
 get_iucn_version <- function() {
-  # URL of the IUCN webpage containing version information
   url <- "https://www.iucnredlist.org/about/citationinfo"
+  tryCatch(
+    {
+      html <- rvest::read_html(url)
+      page_text <- rvest::html_text(html)
+      version <- stringr::str_extract(page_text, "Version \\d{4}-\\d+")
 
-  # Download the HTML content
-  html <- rvest::read_html(url)
-
-  # Extract the full text from the HTML content
-  page_text <- rvest::html_text(html)
-
-  # Search for the version using a regular expression
-  version <- stringr::str_extract(page_text, "Version \\d{4}-\\d+")
-
-  # Return the version if found, or a message if not found
-  if (!is.na(version)) {
-    return(version)
-  } else {
-    return("Version not found")
-  }
+      if (!is.na(version)) {
+        return(version)
+      } else {
+        return("Version not found")
+      }
+    },
+    error = function(e) {
+      return("Version not found")
+    }
+  )
 }
 
-
-
-##' Check if the packaged version of iucnr is up to date.
-##'
-##' @param silent Raise a warning if the version is out of date.
-##'
-##' @export
+#' Check if the Packaged Version of iucnrdata is Up to Date
+#'
+#' Compares the packaged dataset version string against the latest published version on the official IUCN website.
+#'
+#' @param silent Logical. If `TRUE`, suppresses warning messages when out of date. Default is `FALSE`.
+#'
+#' @return Logical `TRUE` invisibly if up to date, `FALSE` if out of date.
+#' @importFrom cli cli_warn
+#' @export
+#'
+#' @examples
+#' \dontrun{
+#' iucn_check_version()
+#' }
 iucn_check_version <- function(silent = FALSE) {
-  # Obtener la versión actual de IUCN desde el sitio web
   iucn_version <- get_iucn_version()
+  current_version <- "Version 2026-1"
 
-  # Versión utilizada en el paquete
-  current_version <- "Version 2024-2"
-
-  # Comparar las versiones (ignorando mayúsculas/minúsculas y espacios)
   up_to_date <- trimws(tolower(iucn_version)) == trimws(tolower(current_version))
 
-  # Emitir un mensaje de advertencia si las versiones no coinciden
-  if (!silent && !up_to_date) {
-    msg <- glue::glue(
+  if (!silent && !up_to_date && iucn_version != "Version not found") {
+    cli::cli_warn(c(
       "iucnrdata is not the most recent version!",
-      "Current version in package: {current_version}",
-      "Latest version on IUCN website: {iucn_version}",
-      .sep = "\n"
-    )
-    warning(msg, call. = FALSE)
+      "x" = "Current version in package: {.val {current_version}}",
+      "!" = "Latest version on IUCN website: {.val {iucn_version}}"
+    ))
   }
+
+  invisible(up_to_date)
 }
-##
-
-
-##' Function to convert date from a specific format to 'ddmmyyyy'
-##' @keywords internal
-##onvert_repo_date <- function(date_input) {
-## # Regular expression to extract date components
-## pattern <- "^(\\w{3}),\\s+(\\d{1,2})\\s+(\\w{3})\\s+(\\d{4})\\s+\\d{2}:\\d{2}:\\d{2}\\s+GMT$"
-
-## # Check if the input date matches the expected pattern
-## if (grepl(pattern, date_input)) {
-
-##   # Mapping of month names to their corresponding numeric representations
-##   months <- c("Jan" = "01", "Feb" = "02", "Mar" = "03", "Apr" = "04",
-##               "May" = "05", "Jun" = "06", "Jul" = "07", "Aug" = "08",
-##               "Sep" = "09", "Oct" = "10", "Nov" = "11", "Dec" = "12")
-
-##   # Extract the date components using the regular expression
-##   date_formatted <- sub(pattern, "\\2 \\3 \\4", date_input)
-
-##   # Get the day, month (text), and year from the formatted date
-##   day <- substring(date_formatted, 1, 2)         # Day in numeric format
-##   month_text <- substring(date_formatted, 4, 6)   # Month in text format
-##   year <- substring(date_formatted, 8, 11)        # Year in numeric format
-
-##   # Convert the month from text to its numeric representation
-##   month_number <- months[month_text]
-
-##   # Construct the final date in 'ddmmyyyy' format
-##   final_date <- paste0(c(year, month_number, day), collapse = "-")
-##   return(final_date)  # Return the formatted date
-## } else {
-##   # Raise an error if the input date does not match the expected format
-##   stop("The input date does not match the expected format.")
-## }
-##
-
-##' Get the Upload Date of the IUCN Data File
-##'
-##' This function retrieves the last modification date of the iucn_data file
-##' from the GitHub repository.
-##'
-##' @return A character string with the last upload date in "YYYY-MM-DD" format, or `NULL` if the date cannot be retrieved.
-##' @importFrom httr GET headers status_code
-##' @export
-##et_iucn_upload_date <- function() {
-## # URL to check the last modification date of the data file on GitHub
-## api_url <- "https://api.github.com/repos/PaulESantos/iucnrdata/contents/data/iucn_2024.rda"
-
-## # Make a GET request to retrieve file metadata
-## response <- httr::GET(api_url)
-## response
-## # Check if the request was successful
-## if (httr::status_code(response) == 404) {
-##   # Extract the last modified date from headers
-##   last_modified <- httr::headers(response)$`date`
-##   # Convert to "YYYY-MM-DD" format if last_modified exists
-##   if (!is.null(last_modified)) {
-##     upload_date <- convert_repo_date(last_modified)
-##     return(upload_date)
-##   } else {
-##     message("No last modified date available in headers.")
-##     return(NULL)
-##   }
-## } else {
-##   message("Failed to retrieve the last modified date from GitHub.")
-##   return(NULL)
-## }
-##

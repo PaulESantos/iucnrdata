@@ -23,6 +23,22 @@ template:
     navbar-bg: '#F0F0F0'
     navbar-light-color: '#007847'
     navbar-light-hover-color: '#005A9C'
-development:
-  mode: auto
 
+reference:
+  - title: Core Open Datasets (GBIF Darwin Core Archive)
+    desc: Datasets providing taxonomy, distribution, and vernacular names.
+    contents:
+      - iucn_taxon
+      - iucn_distribution
+      - iucn_vernacularname
+  - title: Dynamic GBIF Download & Tidying
+    desc: Functions to fetch and parse the latest GBIF archive.
+    contents:
+      - download_iucn_gbif
+      - process_iucn_gbif
+  - title: Version Utilities
+    desc: Functions to inspect and verify dataset versions.
+    contents:
+      - iucnrdata_version
+      - get_iucn_version
+      - iucn_check_version

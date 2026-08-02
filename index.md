@@ -36,14 +36,14 @@ Darwin Core Archive.
 | Dataset | Rows | Columns | Source file | Description |
 |----|---:|---:|----|----|
 | `iucn_taxon` | 310,544 | 16 | `taxon.txt` | Taxonomic core with scientific names, classification, authorship, rank, accepted/synonym status, citations, and references. |
-| `iucn_distribution` | 178,011 | 7 | `distribution.txt` | Distribution extension with `threatStatus`, locality, country code, occurrence status, establishment means, and source citation. |
+| `iucn_threatstatus` | 178,011 | 5 | `distribution.txt` | IUCN Red List assessment extension with `threatStatus`, locality, occurrence status, and source citation. |
 | `iucn_vernacularname` | 182,200 | 4 | `vernacularname.txt` | Vernacular names extension with language code and preferred-name flag. |
 
 The datasets are linked by `taxonID`:
 
 ``` text
 iucn_taxon$taxonID
-  |-- iucn_distribution$taxonID
+  |-- iucn_threatstatus$taxonID
   `-- iucn_vernacularname$taxonID
 ```
 
@@ -59,9 +59,8 @@ names(iucn_taxon)
 #> infraspecificEpithet, taxonomicStatus, acceptedNameUsageID,
 #> bibliographicCitation, references
 
-names(iucn_distribution)
-#> taxonID, countryCode, locality, source, establishmentMeans,
-#> threatStatus, occurrenceStatus
+names(iucn_threatstatus)
+#> taxonID, locality, source, threatStatus, occurrenceStatus
 
 names(iucn_vernacularname)
 #> taxonID, language, vernacularName, isPreferredName
@@ -78,11 +77,11 @@ after attaching the package.
 library(iucnrdata)
 
 data(iucn_taxon)
-data(iucn_distribution)
+data(iucn_threatstatus)
 data(iucn_vernacularname)
 
 head(iucn_taxon)
-head(iucn_distribution)
+head(iucn_threatstatus)
 head(iucn_vernacularname)
 ```
 
@@ -95,7 +94,7 @@ categories, and joining extensions to the taxonomic core.
 accepted_taxa <- subset(iucn_taxon, taxonomicStatus == "accepted")
 
 # Number of records by IUCN Red List category
-sort(table(iucn_distribution$threatStatus), decreasing = TRUE)
+sort(table(iucn_threatstatus$threatStatus), decreasing = TRUE)
 
 # English vernacular names
 english_names <- subset(iucn_vernacularname, language == "eng")
@@ -123,7 +122,7 @@ dwc_dir <- download_iucn_gbif()
 gbif_data <- process_iucn_gbif(dwc_dir)
 
 names(gbif_data)
-#> iucn_taxon, iucn_distribution, iucn_vernacularname
+#> iucn_taxon, iucn_threatstatus, iucn_vernacularname
 ```
 
 For package development, the reproducible data-cleaning entry point is:

@@ -3,6 +3,10 @@
 Reads Darwin Core text files (`taxon.txt`, `distribution.txt`,
 `vernacularname.txt`) extracted from the GBIF IUCN archive into three
 data frames using the column names defined by the archive `meta.xml`.
+Note that `distribution.txt` is parsed into `iucn_threatstatus`,
+retaining key fields (`threatStatus`, `source`, `locality`,
+`occurrenceStatus`) while dropping empty country-level distribution
+columns.
 
 ## Usage
 
@@ -27,10 +31,10 @@ A named list containing three tibbles:
   A tibble with taxonomic classification, authorship, taxonomic status,
   and references.
 
-- iucn_distribution:
+- iucn_threatstatus:
 
-  A tibble with geographic distribution, IUCN Red List category
-  (`threatStatus`), locality, and citations.
+  A tibble with IUCN Red List category (`threatStatus`), assessment
+  citations, locality, and occurrence status.
 
 - iucn_vernacularname:
 
@@ -44,7 +48,7 @@ if (FALSE) { # \dontrun{
 dwc_dir <- download_iucn_gbif()
 gbif_data <- process_iucn_gbif(dwc_dir)
 taxon <- gbif_data$iucn_taxon
-distribution <- gbif_data$iucn_distribution
+threat_status <- gbif_data$iucn_threatstatus
 vernacular <- gbif_data$iucn_vernacularname
 } # }
 ```

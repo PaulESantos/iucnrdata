@@ -35,6 +35,7 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
+<li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -94,11 +95,11 @@
 <td>Taxonomic core with scientific names, classification, authorship, rank, accepted/synonym status, citations, and references.</td>
 </tr>
 <tr>
-<td><code>iucn_distribution</code></td>
+<td><code>iucn_threatstatus</code></td>
 <td align="right">178,011</td>
-<td align="right">7</td>
+<td align="right">5</td>
 <td><code>distribution.txt</code></td>
-<td>Distribution extension with <code>threatStatus</code>, locality, country code, occurrence status, establishment means, and source citation.</td>
+<td>IUCN Red List assessment extension with <code>threatStatus</code>, locality, occurrence status, and source citation.</td>
 </tr>
 <tr>
 <td><code>iucn_vernacularname</code></td>
@@ -111,7 +112,7 @@
 </table>
 <p>The datasets are linked by <code>taxonID</code>:</p>
 <pre class="text"><code>iucn_taxon$taxonID
-  |-- iucn_distribution$taxonID
+  |-- iucn_threatstatus$taxonID
   `-- iucn_vernacularname$taxonID</code></pre>
 </div>
 <div class="section level2">
@@ -125,9 +126,8 @@
 <span><span class="co">#&gt; infraspecificEpithet, taxonomicStatus, acceptedNameUsageID,</span></span>
 <span><span class="co">#&gt; bibliographicCitation, references</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">iucn_distribution</span><span class="op">)</span></span>
-<span><span class="co">#&gt; taxonID, countryCode, locality, source, establishmentMeans,</span></span>
-<span><span class="co">#&gt; threatStatus, occurrenceStatus</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">iucn_threatstatus</span><span class="op">)</span></span>
+<span><span class="co">#&gt; taxonID, locality, source, threatStatus, occurrenceStatus</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">iucn_vernacularname</span><span class="op">)</span></span>
 <span><span class="co">#&gt; taxonID, language, vernacularName, isPreferredName</span></span></code></pre></div>
@@ -140,11 +140,11 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/PaulESantos/iucnrdata" class="external-link">iucnrdata</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">iucn_taxon</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">iucn_distribution</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">iucn_threatstatus</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">iucn_vernacularname</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">iucn_taxon</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">iucn_distribution</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">iucn_threatstatus</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">iucn_vernacularname</span><span class="op">)</span></span></code></pre></div>
 <p>Common operations include checking accepted names, summarizing threat categories, and joining extensions to the taxonomic core.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
@@ -152,7 +152,7 @@
 <span><span class="va">accepted_taxa</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">iucn_taxon</span>, <span class="va">taxonomicStatus</span> <span class="op">==</span> <span class="st">"accepted"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Number of records by IUCN Red List category</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">iucn_distribution</span><span class="op">$</span><span class="va">threatStatus</span><span class="op">)</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">iucn_threatstatus</span><span class="op">$</span><span class="va">threatStatus</span><span class="op">)</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># English vernacular names</span></span>
 <span><span class="va">english_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">iucn_vernacularname</span>, <span class="va">language</span> <span class="op">==</span> <span class="st">"eng"</span><span class="op">)</span></span>
@@ -177,7 +177,7 @@
 <span><span class="va">gbif_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/process_iucn_gbif.html">process_iucn_gbif</a></span><span class="op">(</span><span class="va">dwc_dir</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">gbif_data</span><span class="op">)</span></span>
-<span><span class="co">#&gt; iucn_taxon, iucn_distribution, iucn_vernacularname</span></span></code></pre></div>
+<span><span class="co">#&gt; iucn_taxon, iucn_threatstatus, iucn_vernacularname</span></span></code></pre></div>
 <p>For package development, the reproducible data-cleaning entry point is:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="st">"data-raw/clean_iucn_gbif_data.R"</span><span class="op">)</span></span></code></pre></div>

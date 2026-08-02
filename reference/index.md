@@ -2,13 +2,12 @@
 
 ## Core Open Datasets (GBIF Darwin Core Archive)
 
-Datasets providing taxonomy, distribution, and vernacular names.
+Datasets providing taxonomy, threat status, and vernacular names.
 
 - [`iucn_taxon`](https://paulesantos.github.io/iucnrdata/reference/iucn_taxon.md)
   : IUCN Red List Taxonomy Dataset from GBIF (Darwin Core Archive)
-- [`iucn_distribution`](https://paulesantos.github.io/iucnrdata/reference/iucn_distribution.md)
-  : IUCN Red List Distribution and Threat Status Dataset from GBIF
-  (Darwin Core Archive)
+- [`iucn_threatstatus`](https://paulesantos.github.io/iucnrdata/reference/iucn_threatstatus.md)
+  : IUCN Red List Threat Status Dataset from GBIF (Darwin Core Archive)
 - [`iucn_vernacularname`](https://paulesantos.github.io/iucnrdata/reference/iucn_vernacularname.md)
   : Vernacular (Common) Names Data from GBIF (Darwin Core Archive)
 

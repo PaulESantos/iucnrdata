@@ -13,21 +13,24 @@ process_iucn_gbif(dwc_dir)
 A named list containing three tibbles:
 \describe{
 \item{iucn_taxon}{A tibble with taxonomic classification, authorship, taxonomic status, and references.}
-\item{iucn_distribution}{A tibble with geographic distribution, IUCN Red List category (\code{threatStatus}), locality, and citations.}
+\item{iucn_threatstatus}{A tibble with IUCN Red List category (\code{threatStatus}), assessment citations, locality, and occurrence status.}
 \item{iucn_vernacularname}{A tibble with vernacular names linked to \code{taxonID}, languages, and preferred name status.}
 }
 }
 \description{
 Reads Darwin Core text files (\code{taxon.txt}, \code{distribution.txt},
 \code{vernacularname.txt}) extracted from the GBIF IUCN archive into three data
-frames using the column names defined by the archive \code{meta.xml}.
+frames using the column names defined by the archive \code{meta.xml}. Note that
+\code{distribution.txt} is parsed into \code{iucn_threatstatus}, retaining key fields
+(\code{threatStatus}, \code{source}, \code{locality}, \code{occurrenceStatus}) while dropping empty
+country-level distribution columns.
 }
 \examples{
 \dontrun{
 dwc_dir <- download_iucn_gbif()
 gbif_data <- process_iucn_gbif(dwc_dir)
 taxon <- gbif_data$iucn_taxon
-distribution <- gbif_data$iucn_distribution
+threat_status <- gbif_data$iucn_threatstatus
 vernacular <- gbif_data$iucn_vernacularname
 }
 }

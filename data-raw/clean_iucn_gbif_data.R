@@ -15,11 +15,11 @@ if (!dir.exists(dwc_dir)) {
 iucn_gbif <- process_iucn_gbif(dwc_dir)
 
 iucn_taxon <- iucn_gbif$iucn_taxon
-iucn_distribution <- iucn_gbif$iucn_distribution
+iucn_threatstatus <- iucn_gbif$iucn_threatstatus
 iucn_vernacularname <- iucn_gbif$iucn_vernacularname
 
 usethis::use_data(iucn_taxon, overwrite = TRUE, compress = "xz")
-usethis::use_data(iucn_distribution, overwrite = TRUE, compress = "xz")
+usethis::use_data(iucn_threatstatus, overwrite = TRUE, compress = "xz")
 usethis::use_data(iucn_vernacularname, overwrite = TRUE, compress = "xz")
 
 # Legacy IUCN API export: common names 2024-2.

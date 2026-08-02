@@ -4,8 +4,7 @@ utils::globalVariables(c(
   "scientificNameAuthorship", "taxonRank", "infraspecificEpithet",
   "taxonomicStatus", "acceptedNameUsageID", "bibliographicCitation",
   "references", "language", "vernacularName", "isPreferredName",
-  "countryCode", "locality", "source", "establishmentMeans",
-  "threatStatus", "occurrenceStatus"
+  "locality", "source", "threatStatus", "occurrenceStatus"
 ))
 
 #' Download IUCN Red List Darwin Core Archive from GBIF
@@ -61,14 +60,17 @@ download_iucn_gbif <- function(dest_dir = tempdir(), overwrite = FALSE, url = "h
 #'
 #' Reads Darwin Core text files (`taxon.txt`, `distribution.txt`,
 #' `vernacularname.txt`) extracted from the GBIF IUCN archive into three data
-#' frames using the column names defined by the archive `meta.xml`.
+#' frames using the column names defined by the archive `meta.xml`. Note that
+#' `distribution.txt` is parsed into `iucn_threatstatus`, retaining key fields
+#' (`threatStatus`, `source`, `locality`, `occurrenceStatus`) while dropping empty
+#' country-level distribution columns.
 #'
 #' @param dwc_dir Character. Path to the directory containing the unzipped GBIF Darwin Core text files (`taxon.txt`, `distribution.txt`, `vernacularname.txt`).
 #'
 #' @return A named list containing three tibbles:
 #' \describe{
 #'   \item{iucn_taxon}{A tibble with taxonomic classification, authorship, taxonomic status, and references.}
-#'   \item{iucn_distribution}{A tibble with geographic distribution, IUCN Red List category (`threatStatus`), locality, and citations.}
+#'   \item{iucn_threatstatus}{A tibble with IUCN Red List category (`threatStatus`), assessment citations, locality, and occurrence status.}
 #'   \item{iucn_vernacularname}{A tibble with vernacular names linked to `taxonID`, languages, and preferred name status.}
 #' }
 #'
@@ -82,7 +84,7 @@ download_iucn_gbif <- function(dest_dir = tempdir(), overwrite = FALSE, url = "h
 #' dwc_dir <- download_iucn_gbif()
 #' gbif_data <- process_iucn_gbif(dwc_dir)
 #' taxon <- gbif_data$iucn_taxon
-#' distribution <- gbif_data$iucn_distribution
+#' threat_status <- gbif_data$iucn_threatstatus
 #' vernacular <- gbif_data$iucn_vernacularname
 #' }
 process_iucn_gbif <- function(dwc_dir) {
@@ -138,7 +140,7 @@ process_iucn_gbif <- function(dwc_dir) {
   )
   tx <- clean_cols(tx)
 
-  iucn_distribution <- NULL
+  iucn_threatstatus <- NULL
   if (file.exists(dist_file)) {
     cli::cli_progress_step("Reading {.file distribution.txt}")
     dist <- read_dwc_table(
@@ -148,7 +150,9 @@ process_iucn_gbif <- function(dwc_dir) {
         "establishmentMeans", "threatStatus", "occurrenceStatus"
       )
     )
-    iucn_distribution <- clean_cols(dist)
+    # Select active non-empty columns
+    dist_clean <- dist[, c("taxonID", "locality", "source", "threatStatus", "occurrenceStatus")]
+    iucn_threatstatus <- clean_cols(dist_clean)
   }
 
   iucn_vernacularname <- NULL
@@ -164,7 +168,7 @@ process_iucn_gbif <- function(dwc_dir) {
 
   return(list(
     iucn_taxon = tx,
-    iucn_distribution = iucn_distribution,
+    iucn_threatstatus = iucn_threatstatus,
     iucn_vernacularname = iucn_vernacularname
   ))
 }

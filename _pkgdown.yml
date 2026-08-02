@@ -26,10 +26,10 @@ template:
 
 reference:
   - title: Core Open Datasets (GBIF Darwin Core Archive)
-    desc: Datasets providing taxonomy, distribution, and vernacular names.
+    desc: Datasets providing taxonomy, threat status, and vernacular names.
     contents:
       - iucn_taxon
-      - iucn_distribution
+      - iucn_threatstatus
       - iucn_vernacularname
   - title: Dynamic GBIF Download & Tidying
     desc: Functions to fetch and parse the latest GBIF archive.

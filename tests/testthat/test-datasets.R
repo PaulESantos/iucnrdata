@@ -11,15 +11,14 @@ test_that("iucn_taxon dataset structure is correct", {
   expect_gt(nrow(iucn_taxon), 0)
 })
 
-test_that("iucn_distribution dataset structure is correct", {
-  expect_s3_class(iucn_distribution, "tbl_df")
+test_that("iucn_threatstatus dataset structure is correct", {
+  expect_s3_class(iucn_threatstatus, "tbl_df")
 
   expected_columns <- c(
-    "taxonID", "countryCode", "locality", "source", "establishmentMeans",
-    "threatStatus", "occurrenceStatus"
+    "taxonID", "locality", "source", "threatStatus", "occurrenceStatus"
   )
-  expect_named(iucn_distribution, expected_columns)
-  expect_gt(nrow(iucn_distribution), 0)
+  expect_named(iucn_threatstatus, expected_columns)
+  expect_gt(nrow(iucn_threatstatus), 0)
 })
 
 test_that("iucn_check_version works", {

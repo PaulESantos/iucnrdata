@@ -7,14 +7,14 @@ test_that("process_iucn_gbif works on local DwC-A directory", {
   res <- process_iucn_gbif(dwc_dir)
 
   expect_type(res, "list")
-  expect_named(res, c("iucn_taxon", "iucn_distribution", "iucn_vernacularname"))
+  expect_named(res, c("iucn_taxon", "iucn_threatstatus", "iucn_vernacularname"))
 
   expect_s3_class(res$iucn_taxon, "tbl_df")
   expect_gt(nrow(res$iucn_taxon), 0)
 
-  expect_s3_class(res$iucn_distribution, "tbl_df")
-  expect_gt(nrow(res$iucn_distribution), 0)
-  expect_true("threatStatus" %in% names(res$iucn_distribution))
+  expect_s3_class(res$iucn_threatstatus, "tbl_df")
+  expect_gt(nrow(res$iucn_threatstatus), 0)
+  expect_true("threatStatus" %in% names(res$iucn_threatstatus))
 
   expect_s3_class(res$iucn_vernacularname, "tbl_df")
   expect_gt(nrow(res$iucn_vernacularname), 0)
@@ -34,15 +34,14 @@ test_that("iucn_taxon dataset structure is correct", {
   expect_named(iucn_taxon, expected_cols)
 })
 
-test_that("iucn_distribution dataset structure is correct", {
-  expect_s3_class(iucn_distribution, "tbl_df")
-  expect_gt(nrow(iucn_distribution), 0)
+test_that("iucn_threatstatus dataset structure is correct", {
+  expect_s3_class(iucn_threatstatus, "tbl_df")
+  expect_gt(nrow(iucn_threatstatus), 0)
 
   expected_cols <- c(
-    "taxonID", "countryCode", "locality", "source", "establishmentMeans",
-    "threatStatus", "occurrenceStatus"
+    "taxonID", "locality", "source", "threatStatus", "occurrenceStatus"
   )
-  expect_named(iucn_distribution, expected_cols)
+  expect_named(iucn_threatstatus, expected_cols)
 })
 
 test_that("iucn_vernacularname dataset structure is correct", {

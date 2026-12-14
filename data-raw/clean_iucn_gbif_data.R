@@ -1,34 +1,45 @@
-library(data.table)
-library(tidyverse)
-
-# Clean and build package datasets from the IUCN GBIF Darwin Core Archive.
-# The column order follows darwin-core-gbif/meta.xml.
-
+# Run from the package root. Only a GBIF ZIP can feed the distributed objects.
+source("R/provenance.R")
 source("R/get_gbif_data.R")
-
-dwc_dir <- "darwin-core-gbif"
-
-if (!dir.exists(dwc_dir)) {
-  dwc_dir <- download_iucn_gbif(dest_dir = dwc_dir, overwrite = TRUE)
+archive <- "darwin-core-gbif/iucn-latest.zip"
+directory <- extract_gbif(archive, tempfile())
+metadata <- validate_eml(directory)
+metadata$SHA256 <- digest::digest(file = archive, algo = "sha256")
+metadata$Downloaded <- Sys.getenv("GBIF_DOWNLOAD_DATE", "unknown")
+receipt <- paste0(archive, ".dcf")
+if (file.exists(receipt)) {
+  download <- read.dcf(receipt)
+  stopifnot(download[1, "SHA256"] == metadata$SHA256)
+  metadata$Downloaded <- download[1, "Downloaded"]
 }
-
-iucn_gbif <- process_iucn_gbif(dwc_dir)
-
-iucn_taxon <- iucn_gbif$iucn_taxon
-iucn_threatstatus <- iucn_gbif$iucn_threatstatus
-iucn_vernacularname <- iucn_gbif$iucn_vernacularname
-
-usethis::use_data(iucn_taxon, overwrite = TRUE, compress = "xz")
-usethis::use_data(iucn_threatstatus, overwrite = TRUE, compress = "xz")
-usethis::use_data(iucn_vernacularname, overwrite = TRUE, compress = "xz")
-
-# Legacy IUCN API export: common names 2024-2.
-# Kept here so the historical dataset can be rebuilt when the CSV is available.
-if (file.exists("2024-2/common_names.csv")) {
-  common_names_2024_v2 <- arrow::read_csv_arrow("2024-2/common_names.csv") |>
-    janitor::clean_names()
-
-  usethis::use_data(common_names_2024_v2,
-                    overwrite = TRUE,
-                    compress = "xz")
+history <- file.path("inst", "provenance", paste0(metadata$Version, ".dcf"))
+if (file.exists(history)) {
+  previous <- read.dcf(history)
+  stopifnot(previous[1, "SHA256"] == metadata$SHA256)
+  if (previous[1, "Downloaded"] != "unknown")
+    metadata$Downloaded <- previous[1, "Downloaded"]
 }
+tables <- process_iucn_gbif(directory)
+tx <- tables$iucn_taxon
+ids <- split(tx$taxonID, tx$genus)
+ids <- ids[nzchar(names(ids))]
+tables$iucn_genus <- tibble::tibble(
+  genus_name = names(ids),
+  internal_ids = unname(vapply(ids, function(x) paste(unique(x), collapse = " - "), ""))
+)
+stopifnot(all(vapply(tables, nrow, integer(1)) > 0))
+for (key in names(tables)) {
+  path <- file.path("data", paste0(key, ".rda"))
+  old <- new.env(parent = emptyenv())
+  if (file.exists(path) && identical(load(path, old), key) &&
+      identical(old[[key]], tables[[key]])) next
+  save(list = key, envir = list2env(tables), file = path, compress = "xz")
+}
+for (key in names(tables)) {
+  check <- new.env(parent = emptyenv())
+  stopifnot(identical(load(file.path("data", paste0(key, ".rda")), check), key),
+            identical(check[[key]], tables[[key]]))
+}
+dir.create(dirname(history), recursive = TRUE, showWarnings = FALSE)
+write.dcf(as.data.frame(metadata), history)
+file.copy(history, "inst/snapshot.dcf", overwrite = TRUE)

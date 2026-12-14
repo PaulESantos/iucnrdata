@@ -46,14 +46,15 @@ download_iucn_gbif <- function(dest_dir = tempdir(), overwrite = FALSE, url = "h
       "*" = "Source: {.url {url}}"
     ))
     utils::download.file(url = url, destfile = zip_path, mode = "wb", quiet = FALSE)
+    write.dcf(data.frame(Downloaded = as.character(Sys.Date()),
+                         SHA256 = digest::digest(file = zip_path, algo = "sha256")),
+              paste0(zip_path, ".dcf"))
   } else {
     cli::cli_inform("i" = "Using existing downloaded ZIP file: {.path {zip_path}}")
   }
 
   cli::cli_progress_step("Extracting Darwin Core Archive to {.path {dest_dir}}")
-  utils::unzip(zip_path, exdir = dest_dir)
-
-  return(dest_dir)
+  extract_gbif(zip_path, tempfile("dwca-", tmpdir = dest_dir))
 }
 
 #' Process IUCN Darwin Core Archive Data from GBIF into 3 Core Datasets
@@ -100,9 +101,19 @@ process_iucn_gbif <- function(dwc_dir) {
     ))
   }
 
+  validate_eml(dwc_dir)
+  schema <- xml2::read_xml(file.path(dwc_dir, "meta.xml"), options = "NONET")
+  xml2::xml_ns_strip(schema)
   read_dwc_table <- function(file, col_names) {
+    path <- sprintf("//location[text()='%s']/../..", basename(file))
+    fields <- xml2::xml_find_all(schema, paste0(path, "/field"))
+    terms <- basename(xml2::xml_attr(fields, "term"))
+    if (!identical(terms, col_names[-1]) ||
+        !identical(as.integer(xml2::xml_attr(fields, "index")), seq_along(terms))) {
+      stop("Unexpected Darwin Core schema in ", basename(file))
+    }
     df <- data.table::fread(
-      input = file,
+      file = file,
       sep = "\t",
       header = FALSE,
       quote = "",

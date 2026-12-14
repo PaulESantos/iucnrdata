@@ -14,11 +14,11 @@
 iucnrdata_version <- function(long = TRUE) {
   extraer_fecha <- function(fecha_texto) {
     if (is.null(fecha_texto) || is.na(fecha_texto)) {
-      return(Sys.Date())
+      return(NA_character_)
     }
     fecha_match <- regmatches(fecha_texto, regexpr("\\d{4}-\\d{2}-\\d{2}", fecha_texto))
     if (length(fecha_match) == 0) {
-      return(Sys.Date())
+      return(NA_character_)
     }
     as.Date(fecha_match, format = "%Y-%m-%d")
   }
@@ -27,75 +27,41 @@ iucnrdata_version <- function(long = TRUE) {
   version <- pkg_info$Version
   version_date <- extraer_fecha(pkg_info$Packaged)
 
-  if (long) {
+  if (long && !is.na(version_date)) {
     paste0("Version ", version, " (", version_date, ")")
   } else {
     version
   }
 }
 
-#' Get IUCN Red List Version Online
-#'
-#' Retrieves the current version of the IUCN Red List from its official citation information webpage.
-#'
-#' @return A character string representing the current online version of the IUCN Red List (e.g. `"Version 2026-1"`),
-#' or `"Version not found"` if the version cannot be located on the webpage.
-#' @importFrom rvest read_html html_text
-#' @importFrom stringr str_extract
+#' Read the installed GBIF snapshot metadata offline
+#' @return A named list of provenance fields.
 #' @export
-#'
-#' @examples
-#' \dontrun{
-#' version <- get_iucn_version()
-#' print(version)
-#' }
-get_iucn_version <- function() {
-  url <- "https://www.iucnredlist.org/about/citationinfo"
-  tryCatch(
-    {
-      html <- rvest::read_html(url)
-      page_text <- rvest::html_text(html)
-      version <- stringr::str_extract(page_text, "Version \\d{4}-\\d+")
-
-      if (!is.na(version)) {
-        return(version)
-      } else {
-        return("Version not found")
-      }
-    },
-    error = function(e) {
-      return("Version not found")
-    }
-  )
+iucn_snapshot <- function() {
+  as.list(read.dcf(system.file("snapshot.dcf", package = "iucnrdata",
+                               mustWork = TRUE))[1, ])
 }
 
-#' Check if the Packaged Version of iucnrdata is Up to Date
-#'
-#' Compares the packaged dataset version string against the latest published version on the official IUCN website.
-#'
-#' @param silent Logical. If `TRUE`, suppresses warning messages when out of date. Default is `FALSE`.
-#'
-#' @return Logical `TRUE` invisibly if up to date, `FALSE` if out of date.
-#' @importFrom cli cli_warn
+#' Look up the Red List version in the GBIF citation
+#' @return A version string or NA if unavailable.
 #' @export
-#'
-#' @examples
-#' \dontrun{
-#' iucn_check_version()
-#' }
+get_iucn_version <- function() {
+  url <- "https://api.gbif.org/v1/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3"
+  tryCatch({
+    record <- suppressWarnings(jsonlite::fromJSON(url))
+    extract_version(record$citation$text)
+  }, error = function(e) NA_character_)
+}
+
+#' Compare the installed snapshot with GBIF online
+#' @param silent Suppress mismatch warnings.
+#' @return Invisibly, TRUE for a match, FALSE for a difference or NA if unknown.
+#' @export
 iucn_check_version <- function(silent = FALSE) {
-  iucn_version <- get_iucn_version()
-  current_version <- "Version 2026-1"
-
-  up_to_date <- trimws(tolower(iucn_version)) == trimws(tolower(current_version))
-
-  if (!silent && !up_to_date && iucn_version != "Version not found") {
-    cli::cli_warn(c(
-      "iucnrdata is not the most recent version!",
-      "x" = "Current version in package: {.val {current_version}}",
-      "!" = "Latest version on IUCN website: {.val {iucn_version}}"
-    ))
+  latest <- get_iucn_version()
+  local <- paste("Version", iucn_snapshot()$Version)
+  if (!silent && isFALSE(local == latest)) {
+    cli::cli_warn("Installed GBIF snapshot is {local}. GBIF reports {latest}.")
   }
-
-  invisible(up_to_date)
+  invisible(local == latest)
 }

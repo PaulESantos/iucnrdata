@@ -28,6 +28,7 @@ reference:
   - title: Core Open Datasets (GBIF Darwin Core Archive)
     desc: Datasets providing taxonomy, threat status, and vernacular names.
     contents:
+      - iucn_genus
       - iucn_taxon
       - iucn_threatstatus
       - iucn_vernacularname
@@ -39,6 +40,7 @@ reference:
   - title: Version Utilities
     desc: Functions to inspect and verify dataset versions.
     contents:
+      - iucn_snapshot
       - iucnrdata_version
       - get_iucn_version
       - iucn_check_version

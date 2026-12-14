@@ -2,20 +2,13 @@
 % Please edit documentation in R/checks.R
 \name{get_iucn_version}
 \alias{get_iucn_version}
-\title{Get IUCN Red List Version Online}
+\title{Look up the Red List version in the GBIF citation}
 \usage{
 get_iucn_version()
 }
 \value{
-A character string representing the current online version of the IUCN Red List (e.g. \code{"Version 2026-1"}),
-or \code{"Version not found"} if the version cannot be located on the webpage.
+A version string or NA if unavailable.
 }
 \description{
-Retrieves the current version of the IUCN Red List from its official citation information webpage.
-}
-\examples{
-\dontrun{
-version <- get_iucn_version()
-print(version)
-}
+Look up the Red List version in the GBIF citation
 }

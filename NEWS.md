@@ -1,3 +1,7 @@
+# iucnrdata 0.2.0
+
+* Validate GBIF provenance, record snapshot metadata and provide the genus index.
+
 # iucnrdata 0.1.0
 
 * **Open GBIF Darwin Core Archive Integration**: Re-architected data ingestion pipeline to use the open Darwin Core Archive (DwC-A) export from GBIF (`https://hosted-datasets.gbif.org/datasets/iucn/iucn-latest.zip`), DOI: 10.15468/0qnb58.

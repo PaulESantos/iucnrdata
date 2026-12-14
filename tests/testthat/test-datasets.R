@@ -22,5 +22,6 @@ test_that("iucn_threatstatus dataset structure is correct", {
 })
 
 test_that("iucn_check_version works", {
-  expect_silent(iucn_check_version(silent = TRUE))
+  local_mocked_bindings(get_iucn_version = function() NA_character_)
+  expect_true(is.na(iucn_check_version(silent = TRUE)))
 })

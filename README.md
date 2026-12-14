@@ -40,7 +40,7 @@ library(iucnrdata)
 
 ## Included datasets
 
-`iucnrdata` includes three package datasets generated from the IUCN GBIF
+`iucnrdata` includes four package datasets generated from the IUCN GBIF
 Darwin Core Archive.
 
 | Dataset | Rows | Columns | Source file | Description |
@@ -48,8 +48,9 @@ Darwin Core Archive.
 | `iucn_taxon` | 310,544 | 16 | `taxon.txt` | Taxonomic core with scientific names, classification, authorship, rank, accepted/synonym status, citations, and references. |
 | `iucn_threatstatus` | 178,011 | 5 | `distribution.txt` | IUCN Red List assessment extension with `threatStatus`, locality, occurrence status, and source citation. |
 | `iucn_vernacularname` | 182,200 | 4 | `vernacularname.txt` | Vernacular names extension with language code and preferred-name flag. |
+| `iucn_genus` | 24,110 | 2 | `taxon.txt` | Genus names and grouped taxon IDs. |
 
-The datasets are linked by `taxonID`:
+The first three tables are linked by `taxonID`. The derived index groups IDs by genus.
 
 ``` text
 iucn_taxon$taxonID
@@ -141,6 +142,19 @@ and saves the package datasets with
 `usethis::use_data(..., compress = "xz")`.
 
 ## Data source and license
+
+MIT covers the code. The installed DATA-LICENSE.md describes the GBIF
+attribution, column selection, cleaning, conversion and genus aggregation.
+Direct IUCN website and API materials have separate terms.
+This independent project has no IUCN or GBIF endorsement.
+
+Use `iucn_snapshot()` offline for release, DOI, license and ZIP SHA-256.
+`iucn_check_version()` checks GBIF online and returns NA if inconclusive.
+For a rebuild place the original GBIF ZIP in darwin-core-gbif/iucn-latest.zip,
+set GBIF_DOWNLOAD_DATE to the known download date (YYYY-MM-DD) and run
+`source("data-raw/build_data.R")`. Review the citation and dataset documentation
+before releasing a new edition. The legacy ZIP has no verified local download date.
+
 
 The underlying data are published by the International Union for
 Conservation of Nature (IUCN) and hosted by GBIF as a Darwin Core

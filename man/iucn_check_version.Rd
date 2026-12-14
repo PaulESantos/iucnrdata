@@ -2,21 +2,16 @@
 % Please edit documentation in R/checks.R
 \name{iucn_check_version}
 \alias{iucn_check_version}
-\title{Check if the Packaged Version of iucnrdata is Up to Date}
+\title{Compare the installed snapshot with GBIF online}
 \usage{
 iucn_check_version(silent = FALSE)
 }
 \arguments{
-\item{silent}{Logical. If \code{TRUE}, suppresses warning messages when out of date. Default is \code{FALSE}.}
+\item{silent}{Suppress mismatch warnings.}
 }
 \value{
-Logical \code{TRUE} invisibly if up to date, \code{FALSE} if out of date.
+Invisibly, TRUE for a match, FALSE for a difference or NA if unknown.
 }
 \description{
-Compares the packaged dataset version string against the latest published version on the official IUCN website.
-}
-\examples{
-\dontrun{
-iucn_check_version()
-}
+Compare the installed snapshot with GBIF online
 }

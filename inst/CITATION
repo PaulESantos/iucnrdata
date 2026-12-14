@@ -1,0 +1,7 @@
+bibentry("Misc",
+  author = person("International Union for Conservation of Nature"),
+  title = "The IUCN Red List of Threatened Species",
+  year = "2026",
+  note = "Version 2026-1. Published through GBIF. CC BY 4.0",
+  doi = "10.15468/0qnb58",
+  url = "https://doi.org/10.15468/0qnb58")

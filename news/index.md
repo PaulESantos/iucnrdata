@@ -1,5 +1,10 @@
 # Changelog
 
+## iucnrdata 0.2.0
+
+- Validate GBIF provenance, record snapshot metadata and provide the
+  genus index.
+
 ## iucnrdata 0.1.0
 
 - **Open GBIF Darwin Core Archive Integration**: Re-architected data

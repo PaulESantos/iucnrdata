@@ -4,6 +4,8 @@
 
 Datasets providing taxonomy, threat status, and vernacular names.
 
+- [`iucn_genus`](https://paulesantos.github.io/iucnrdata/reference/iucn_genus.md)
+  : Genus index derived from the bundled GBIF taxonomy
 - [`iucn_taxon`](https://paulesantos.github.io/iucnrdata/reference/iucn_taxon.md)
   : IUCN Red List Taxonomy Dataset from GBIF (Darwin Core Archive)
 - [`iucn_threatstatus`](https://paulesantos.github.io/iucnrdata/reference/iucn_threatstatus.md)
@@ -24,9 +26,11 @@ Functions to fetch and parse the latest GBIF archive.
 
 Functions to inspect and verify dataset versions.
 
+- [`iucn_snapshot()`](https://paulesantos.github.io/iucnrdata/reference/iucn_snapshot.md)
+  : Read the installed GBIF snapshot metadata offline
 - [`iucnrdata_version()`](https://paulesantos.github.io/iucnrdata/reference/iucnrdata_version.md)
   : View the Version of iucnrdata Available
 - [`get_iucn_version()`](https://paulesantos.github.io/iucnrdata/reference/get_iucn_version.md)
-  : Get IUCN Red List Version Online
+  : Look up the Red List version in the GBIF citation
 - [`iucn_check_version()`](https://paulesantos.github.io/iucnrdata/reference/iucn_check_version.md)
-  : Check if the Packaged Version of iucnrdata is Up to Date
+  : Compare the installed snapshot with GBIF online

@@ -1,7 +1,6 @@
-# Check if the Packaged Version of iucnrdata is Up to Date
+# Compare the installed snapshot with GBIF online
 
-Compares the packaged dataset version string against the latest
-published version on the official IUCN website.
+Compare the installed snapshot with GBIF online
 
 ## Usage
 
@@ -13,17 +12,8 @@ iucn_check_version(silent = FALSE)
 
 - silent:
 
-  Logical. If `TRUE`, suppresses warning messages when out of date.
-  Default is `FALSE`.
+  Suppress mismatch warnings.
 
 ## Value
 
-Logical `TRUE` invisibly if up to date, `FALSE` if out of date.
-
-## Examples
-
-``` r
-if (FALSE) { # \dontrun{
-iucn_check_version()
-} # }
-```
+Invisibly, TRUE for a match, FALSE for a difference or NA if unknown.

@@ -1,7 +1,6 @@
-# Get IUCN Red List Version Online
+# Look up the Red List version in the GBIF citation
 
-Retrieves the current version of the IUCN Red List from its official
-citation information webpage.
+Look up the Red List version in the GBIF citation
 
 ## Usage
 
@@ -11,15 +10,4 @@ get_iucn_version()
 
 ## Value
 
-A character string representing the current online version of the IUCN
-Red List (e.g. `"Version 2026-1"`), or `"Version not found"` if the
-version cannot be located on the webpage.
-
-## Examples
-
-``` r
-if (FALSE) { # \dontrun{
-version <- get_iucn_version()
-print(version)
-} # }
-```
+A version string or NA if unavailable.

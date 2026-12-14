@@ -24,7 +24,7 @@ A character string representing the package version (e.g. `"0.1.0"` or
 
 ``` r
 iucnrdata_version()
-#> [1] "Version 0.1.0 (2026-08-02)"
+#> [1] "Version 0.2.0 (2026-12-14)"
 iucnrdata_version(long = FALSE)
-#> [1] "0.1.0"
+#> [1] "0.2.0"
 ```
